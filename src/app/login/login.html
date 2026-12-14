@@ -1,0 +1,36 @@
+
+<div class="login-container">
+
+  <div class="login-card">
+
+    <h2>Finance Login</h2>
+
+    <form (ngSubmit)="login()">
+
+      <label for="email">Email Address</label>
+
+      <input
+        id="email"
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        placeholder="Enter your email"
+        required
+      />
+
+      @if (message) {
+        <p class="error-message">{{ message }}</p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Logging in...' : 'Login' }}
+      </button>
+
+    </form>
+
+  </div>
+
+</div>

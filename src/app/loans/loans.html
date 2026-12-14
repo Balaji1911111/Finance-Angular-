@@ -1,0 +1,228 @@
+<div class="loans-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Loans</h2>
+      <p>Manage loans and installments from the backend API</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="refresh-btn" (click)="loadLoans()" [disabled]="loading">
+        {{ loading ? 'Loading...' : 'Refresh' }}
+      </button>
+      <button type="button" class="add-btn" (click)="openAddForm()">+ Create Loan</button>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="success-message">{{ successMessage }}</div>
+  }
+
+  @if (showForm) {
+    <div class="form-card">
+      <div class="form-heading">
+        <h3>Create Loan</h3>
+        <button type="button" class="close-btn" (click)="closeForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="saveLoan()">
+        <div class="form-grid">
+          <label>
+            Customer
+            <select name="customerId" [(ngModel)]="form.customerId" required>
+              <option [ngValue]="null" disabled>Select customer</option>
+              @for (customer of customers; track customer.id) {
+                <option [ngValue]="customer.id">
+                  {{ customer.name || customer.customerName }} (#{{ customer.id }})
+                </option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Loan Number
+            <input type="text" name="loanNo" [(ngModel)]="form.loanNo" placeholder="Auto or custom" />
+          </label>
+
+          <label>
+            Loan Type
+            <input type="text" name="loanType" [(ngModel)]="form.loanType" />
+          </label>
+
+          <label>
+            Status
+            <select name="status" [(ngModel)]="form.status">
+              <option value="Active">Active</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </label>
+
+          <label>
+            Loan Amount
+            <input type="number" name="loanAmount" [(ngModel)]="form.loanAmount" step="0.01" required />
+          </label>
+
+          <label>
+            Interest Rate (%)
+            <input type="number" name="interestRate" [(ngModel)]="form.interestRate" step="0.01" required />
+          </label>
+
+          <label>
+            Installments (months)
+            <input type="number" name="installment" [(ngModel)]="form.installment" required />
+          </label>
+
+          <label>
+            Created By
+            <input type="text" name="createdBy" [(ngModel)]="form.createdBy" />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="save-btn" [disabled]="saving">
+            {{ saving ? 'Creating...' : 'Create Loan' }}
+          </button>
+          <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="table-container">
+
+    <div class="table-header">
+      <h3>Loan List</h3>
+
+      <div class="search-box">
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (ngModelChange)="searchLoans()"
+          placeholder="Search loans..."
+        />
+
+        @if (searchText) {
+          <button type="button" class="clear-btn" (click)="clearSearch()">Clear</button>
+        }
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading-message">Loading loans...</div>
+    } @else if (filteredLoans.length === 0) {
+      <div class="empty-message">No loans found.</div>
+    } @else {
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Loan No</th>
+              <th>Customer</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Rate</th>
+              <th>EMI</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (loan of filteredLoans; track loan.id) {
+              <tr>
+                <td class="loan-no">{{ loan.loanNo || ('#' + loan.id) }}</td>
+                <td>{{ customerName(loan.customerId) }}</td>
+                <td>{{ loan.loanType }}</td>
+                <td>{{ loan.loanAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td>{{ loan.interestRate }}%</td>
+                <td>{{ loan.installment }} months</td>
+                <td>
+                  <select
+                    class="status-select"
+                    [ngModel]="loan.status"
+                    (ngModelChange)="changeStatus(loan, $event)"
+                  >
+                    <option value="Active">Active</option>
+                    <option value="Closed">Closed</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </td>
+                <td class="actions">
+                  <button type="button" class="view-btn" (click)="toggleInstallments(loan)">
+                    {{ isExpanded(loan.id) ? 'Hide EMI' : 'View EMI' }}
+                  </button>
+                  <button type="button" class="delete-btn" (click)="deleteLoan(loan)">Delete</button>
+                </td>
+              </tr>
+
+              @if (isExpanded(loan.id)) {
+                <tr class="detail-row">
+                  <td colspan="8">
+                    @if (transactionLoading[loan.id]) {
+                      <div class="loading-message">Loading installments...</div>
+                    } @else if ((loan.loanTransactions || []).length === 0) {
+                      <div class="empty-message">No installments found for this loan.</div>
+                    } @else {
+                      <table class="installment-table">
+                        <thead>
+                          <tr>
+                            <th>ID</th>
+                            <th>Due Date</th>
+                            <th>Principal</th>
+                            <th>Interest</th>
+                            <th>Due Amount</th>
+                            <th>Status</th>
+                            <th>Paid Date</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (tx of (loan.loanTransactions || []); track tx.id) {
+                            <tr>
+                              <td>{{ tx.id }}</td>
+                              <td>{{ tx.dueDate }}</td>
+                              <td>{{ tx.principalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                              <td>{{ tx.interestAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                              <td>{{ tx.dueAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                              <td>
+                                <span
+                                  class="status"
+                                  [class.paid]="isPaid(tx.status)"
+                                >
+                                  {{ tx.status }}
+                                </span>
+                              </td>
+                              <td>{{ tx.paidDate || '-' }}</td>
+                              <td>
+                                @if (!isPaid(tx.status)) {
+                                  <button type="button" class="pay-btn" (click)="payInstallment(loan, tx)">
+                                    Pay
+                                  </button>
+                                } @else {
+                                  <span class="paid-label">Paid</span>
+                                }
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        Showing {{ filteredLoans.length }} of {{ loans.length }} loans
+      </div>
+    }
+
+  </div>
+
+</div>

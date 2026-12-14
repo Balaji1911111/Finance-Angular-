@@ -1,0 +1,102 @@
+
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" [class.closed]="!menuOpen">
+
+    <div class="brand">
+      <span class="brand-icon">F</span>
+      <span *ngIf="menuOpen">FINANCE</span>
+    </div>
+
+    <div class="menu-title" *ngIf="menuOpen">
+      MAIN MENU
+    </div>
+
+    <nav>
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>▦</span>
+        <span *ngIf="menuOpen">Dashboard</span>
+      </a>
+
+      <a routerLink="/customers"
+         routerLinkActive="active">
+        <span>♙</span>
+        <span *ngIf="menuOpen">Customers</span>
+      </a>
+
+      <a routerLink="/employees"
+         routerLinkActive="active">
+        <span>♧</span>
+        <span *ngIf="menuOpen">Employees</span>
+      </a>
+
+      <a routerLink="/companies"
+         routerLinkActive="active">
+        <span>▤</span>
+        <span *ngIf="menuOpen">Companies</span>
+      </a>
+
+      <a routerLink="/loans"
+         routerLinkActive="active">
+        <span>₹</span>
+        <span *ngIf="menuOpen">Loans</span>
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button type="button" (click)="authService.logout()">
+        <span>⇥</span>
+        <span *ngIf="menuOpen">Logout</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+
+   
+<header class="top-header">
+
+  <button
+    type="button"
+    class="menu-toggle"
+    (click)="toggleMenu()">
+    ☰
+  </button>
+
+  <div class="header-right">
+
+    <div class="user-details">
+
+      
+
+      <span class="user-email">
+        {{ employee?.email || '' }}
+      </span>
+
+      
+
+    </div>
+
+    <div class="avatar">
+      {{ userName.charAt(0).toUpperCase() }}
+    </div>
+
+  </div>
+
+</header>
+
+
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+</div>

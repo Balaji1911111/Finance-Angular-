@@ -1,0 +1,131 @@
+<div class="employees-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Employees</h2>
+      <p>Manage employees from the backend API</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="refresh-btn" (click)="loadEmployees()" [disabled]="loading">
+        {{ loading ? 'Loading...' : 'Refresh' }}
+      </button>
+      <button type="button" class="add-btn" (click)="openAddForm()">+ Add Employee</button>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="success-message">{{ successMessage }}</div>
+  }
+
+  @if (showForm) {
+    <div class="form-card">
+      <div class="form-heading">
+        <h3>{{ form.id ? 'Edit Employee' : 'Add Employee' }}</h3>
+        <button type="button" class="close-btn" (click)="closeForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="saveEmployee()">
+        <div class="form-grid">
+          <label>
+            Name
+            <input type="text" name="employeeName" [(ngModel)]="form.employeeName" required />
+          </label>
+
+          <label>
+            Email
+            <input type="email" name="email" [(ngModel)]="form.email" required />
+          </label>
+
+          <label>
+            Phone Number
+            <input type="text" name="phoneNo" [(ngModel)]="form.phoneNo" />
+          </label>
+
+          <label>
+            Company ID
+            <input type="number" name="companyId" [(ngModel)]="form.companyId" />
+          </label>
+
+          <label class="full-width">
+            Address
+            <input type="text" name="address" [(ngModel)]="form.address" />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="save-btn" [disabled]="saving">
+            {{ saving ? 'Saving...' : 'Save Employee' }}
+          </button>
+          <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="table-container">
+
+    <div class="table-header">
+      <h3>Employee List</h3>
+
+      <div class="search-box">
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (ngModelChange)="searchEmployees()"
+          placeholder="Search employees..."
+        />
+
+        @if (searchText) {
+          <button type="button" class="clear-btn" (click)="clearSearch()">Clear</button>
+        }
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading-message">Loading employees...</div>
+    } @else if (filteredEmployees.length === 0) {
+      <div class="empty-message">No employees found.</div>
+    } @else {
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Company</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of filteredEmployees; track employee.id) {
+              <tr>
+                <td>{{ employee.id }}</td>
+                <td class="employee-name">{{ employee.employeeName }}</td>
+                <td>{{ employee.email }}</td>
+                <td>{{ employee.phoneNo }}</td>
+                <td>{{ employee.company?.companyName || employee.companyId || '-' }}</td>
+                <td class="actions">
+                  <button type="button" class="edit-btn" (click)="editEmployee(employee)">Edit</button>
+                  <button type="button" class="delete-btn" (click)="deleteEmployee(employee)">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        Showing {{ filteredEmployees.length }} of {{ employees.length }} employees
+      </div>
+    }
+
+  </div>
+
+</div>

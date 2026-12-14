@@ -1,0 +1,102 @@
+<div class="dashboard">
+
+  <div class="page-heading">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Welcome to your startup management system</p>
+    </div>
+
+    <span class="date-label">{{ loading ? 'Loading...' : 'Live Overview' }}</span>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-banner">{{ errorMessage }}</div>
+  }
+
+  <!-- DYNAMIC SUMMARY CARDS -->
+  <div class="card-grid">
+
+    <div class="summary-card">
+      <div class="card-info">
+        <p>Company Name</p>
+        <h2>{{ company?.companyName || (loading ? 'Loading...' : '-') }}</h2>
+      </div>
+      <div class="card-icon blue">🏢</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-info">
+        <p>Total Deposit</p>
+        <h2>{{ company?.depositeAmt | currency:'INR':'symbol':'1.2-2' }}</h2>
+      </div>
+      <div class="card-icon green">💰</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-info">
+        <p>Total Profit</p>
+        <h2>{{ company?.profitAmt | currency:'INR':'symbol':'1.2-2' }}</h2>
+      </div>
+      <div class="card-icon orange">📈</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-info">
+        <p>Customers</p>
+        <h2>{{ customers.length }}</h2>
+      </div>
+      <div class="card-icon purple">👥</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-info">
+        <p>Employees</p>
+        <h2>{{ employees.length }}</h2>
+      </div>
+      <div class="card-icon blue">🧑‍💼</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-info">
+        <p>Active Loans</p>
+        <h2>{{ activeLoans }} / {{ loans.length }}</h2>
+      </div>
+      <div class="card-icon green">₹</div>
+    </div>
+
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-grid">
+
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Recent Activities</h3>
+        <span>From live data</span>
+      </div>
+
+      @for (activity of activities; track activity.text) {
+        <div class="activity">
+          <div class="activity-icon">{{ activity.icon }}</div>
+          <div>
+            <p>{{ activity.text }}</p>
+            <small>{{ activity.time }}</small>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-message">No activity data available.</div>
+      }
+    </div>
+
+    <div class="panel quick-panel">
+      <h3>Quick Actions</h3>
+
+      <button type="button" routerLink="/customers">Add / View Customer</button>
+      <button type="button" routerLink="/employees">Add / View Employee</button>
+      <button type="button" routerLink="/loans">Create / View Loan</button>
+      <button type="button" routerLink="/companies">Edit Company</button>
+    </div>
+
+  </div>
+
+</div>
